@@ -2,33 +2,23 @@
 pragma solidity ^0.8.24;
 
 contract EIP3009 {
-
-    mapping(address => uint) public balances;
+    mapping(address => uint256) public balances;
 
     mapping(bytes32 => bool) public usedNonces;
 
     function transferWithAuthorization(
         address from,
         address to,
-        uint amount,
+        uint256 amount,
         bytes32 nonce,
         uint8 v,
         bytes32 r,
         bytes32 s
     ) public {
-
         require(!usedNonces[nonce], "Nonce already used");
 
-        bytes32 hash = keccak256(
-            abi.encodePacked(
-                "\x19Ethereum Signed Message:\n",
-                "Transfer",
-                from,
-                to,
-                amount,
-                nonce
-            )
-        );
+        bytes32 hash =
+            keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n", "Transfer", from, to, amount, nonce));
 
         address signer = ecrecover(hash, v, r, s);
 
